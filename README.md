@@ -14,6 +14,16 @@
 
 用鼠标拖动或触屏滑动来环视，用滚轮或双指缩放。也可以直接用下方的按钮。支持键盘操作和系统的减少动态效果设置。
 
+## 换茶杯
+
+[打开换杯面板](https://agi-ruby.github.io/alice-tea/?cup=tripo) · [下载原杯 GLB](docs/tea-cup.glb) · [Tripo 材质说明](https://www.tripo3d.ai/product-doc/studio/module-post-processing/texture-pbr)
+
+1. 把下载的原杯导入 [Tripo Studio](https://studio.tripo3d.ai/)。在 Texture 中用面板里的提示词试做一只蓝星金边杯，或单独生成直立的茶杯。茶托留在场景里。
+2. 导出不压缩网格、内嵌贴图的 GLB 2.0 单件静态模型。回到茶会，点「换茶杯」和「选择 GLB 上桌」。
+3. 切换原杯和新杯，检查杯底与茶托是否贴合。可在换杯面板转动杯柄。点杯子变小，再试试怀表和座椅。
+
+默认茶杯由代码生成。网页仅在当前标签页读取所选文件，刷新或移除后恢复原杯。上传到 Studio、生成和导出由你在 Tripo 完成，请先确认所需积分和使用权限。
+
 ## 制作与运行
 
 Ruby Chan 的个人交互原型。用 Three.js 和程序几何搭建，场景、相机和交互逻辑位于 [src/scene.js](src/scene.js)。需要支持 WebGL 2 的浏览器。
@@ -39,6 +49,16 @@ I wanted to try something I’d imagined while reading. If a sip of tea made me 
 - **Take a seat.** Choose a chair and see the table from its side. Discover all three interactions to receive an invitation.
 
 Drag to orbit, scroll or pinch to zoom, or use the buttons below the scene. Keyboard controls and reduced motion are supported.
+
+## Swap the cup
+
+[Open the cup panel](https://agi-ruby.github.io/alice-tea/?lang=en&cup=tripo) · [Download the original GLB](docs/tea-cup.glb) · [Tripo texture guide](https://www.tripo3d.ai/product-doc/studio/module-post-processing/texture-pbr)
+
+1. Import the cup into [Tripo Studio](https://studio.tripo3d.ai/). Try the included blue-star glaze prompt in Texture or generate one upright cup. Leave the saucer in the scene.
+2. Export a single static GLB 2.0 object with embedded textures and uncompressed geometry. Return to the garden and select **Swap cup** then **Choose a GLB**.
+3. Compare the two cups, check the fit on the saucer and rotate the handle in the panel. Click the cup to shrink, then try the watch and chairs.
+
+The default cup is procedural. The page reads the selected file locally in this tab. Reload or remove it to restore the original. You handle uploads, generation and export in Studio. Check credits and usage rights before generating.
 
 ## How it works
 

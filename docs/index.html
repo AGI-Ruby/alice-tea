@@ -416,6 +416,139 @@
           margin: 4px 0;
         }
       }
+
+      #open-studio {
+        background: #284f45;
+        color: #fffaf1;
+      }
+      #cup-studio {
+        width: min(500px, 93vw);
+        max-height: 88dvh;
+        text-align: left;
+        padding: 26px;
+        border-radius: 16px;
+        overflow: auto;
+      }
+      #cup-studio h2 {
+        margin: 0;
+        font-size: 25px;
+        padding-right: 28px;
+      }
+      #cup-studio p,
+      #cup-studio li {
+        font-size: 14px;
+        line-height: 1.58;
+      }
+      #cup-studio ol {
+        padding-left: 19px;
+      }
+      #cup-studio li {
+        padding-left: 3px;
+        margin: 10px 0;
+      }
+      #cup-studio a {
+        color: #165f58;
+        text-underline-offset: 3px;
+        font-weight: 600;
+      }
+      #cup-studio button {
+        margin: 0;
+        border-radius: 8px;
+        font-size: 14px;
+        padding: 11px 14px;
+      }
+      #cup-studio button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      #cup-studio #studio-dismiss {
+        position: absolute;
+        right: 16px;
+        top: 16px;
+        padding: 5px 10px;
+        font-size: 22px;
+        color: #284f45;
+        background: none;
+      }
+      #cup-prompt {
+        color: #284f45;
+        background: #fffdf8;
+        font:
+          13px/1.55 Georgia,
+          serif;
+        border: 1px solid #d4d8c9;
+        padding: 12px;
+        border-radius: 8px;
+        width: 100%;
+        resize: vertical;
+      }
+      #cup-studio .meta {
+        font-size: 12px;
+        color: #556b60;
+        margin: 8px 0;
+      }
+      #cup-feedback {
+        overflow-wrap: anywhere;
+      }
+      #cup-feedback:empty {
+        display: none;
+      }
+      #cup-feedback[data-error] {
+        color: #a33837;
+      }
+      #cup-studio .cup-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        align-items: center;
+        margin-top: 12px;
+      }
+      #cup-compare {
+        position: fixed;
+        top: 78px;
+        right: 40px;
+        background: #fbf6ec;
+        color: #284f45;
+        border: 1px solid #294f4540;
+        padding: 9px 15px;
+        border-radius: 22px;
+        font-size: 13px;
+        z-index: 4;
+      }
+      @media (max-width: 700px) {
+        header {
+          padding: 16px 12px;
+        }
+        .brand {
+          max-width: 88px;
+          letter-spacing: 0;
+        }
+        .tools {
+          gap: 4px;
+        }
+        .small {
+          font-size: 11px;
+          padding: 10px;
+        }
+        #cup-compare {
+          right: 12px;
+          top: 60px;
+        }
+        body:has(#cup-compare:not([hidden])) .notice {
+          top: 102px;
+        }
+        #cup-studio {
+          padding: 20px;
+        }
+      }
+      @media (max-width: 370px) {
+        .brand {
+          display: none;
+        }
+        .tools {
+          margin-left: auto;
+        }
+      }
     </style>
   </head>
   <body>
@@ -427,6 +560,12 @@
     <header>
       <span class="brand" data-i18n="brand"> </span>
       <div class="tools">
+        <button
+          class="small"
+          id="open-studio"
+          aria-haspopup="dialog"
+          data-cup="launch"
+        ></button>
         <button class="small" data-reset data-i18n="reset"></button>
         <button class="small" id="lang">EN</button>
       </div>
@@ -455,6 +594,53 @@
       <button id="close" data-i18n="close"></button>
       <button class="secondary" data-reset data-i18n="again"></button>
     </dialog>
-    <script src="./tea.js"></script>
+    <button id="cup-compare" hidden></button>
+    <dialog id="cup-studio" aria-labelledby="studio-heading">
+      <button id="studio-dismiss" aria-label="Close">×</button>
+      <h2 id="studio-heading" data-cup="heading"></h2>
+      <ol>
+        <li>
+          <a
+            href="./tea-cup.glb"
+            download="tea-cup.glb"
+            data-cup="download"
+          ></a>
+          <span data-cup="base"></span>
+        </li>
+        <li>
+          <a
+            href="https://studio.tripo3d.ai/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Tripo Studio ↗</a
+          >
+          <span data-cup="texture"></span>
+        </li>
+        <li data-cup="bring"></li>
+      </ol>
+      <label for="cup-prompt" class="meta" data-cup="prompt"></label>
+      <textarea readonly lang="en" rows="4" id="cup-prompt">
+Ivory glazed porcelain with a fine gold rim, tiny hand-painted cobalt blue stars around the outside, and a crescent moon inside the cup. Keep the handle ivory. No letters, logos, shadows or background.</textarea
+      >
+      <p class="meta" data-cup="privacy"></p>
+      <input id="cup-file" type="file" accept=".glb" hidden />
+      <div class="cup-tools">
+        <button id="cup-pick" data-cup="pick"></button>
+        <button
+          id="cup-rotate"
+          class="secondary"
+          data-cup="rotate"
+          hidden
+        ></button>
+        <button
+          id="cup-remove"
+          class="secondary"
+          data-cup="remove"
+          hidden
+        ></button>
+      </div>
+      <p id="cup-feedback" role="status"></p>
+    </dialog>
+    <script src="./tea.js?v=cup1"></script>
   </body>
 </html>

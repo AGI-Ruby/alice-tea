@@ -1,3 +1,4 @@
+import { setupCupStudio } from "./cup-studio.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
@@ -153,7 +154,10 @@ function cup(x, z, color, scale = 1) {
   table.add(g);
   cylinder(0.57, 0.57, 0.045, P.porcelain, 0, 0.03, 0, g);
   cylinder(0.48, 0.5, 0.03, P.gold, 0, 0.055, 0, g);
+  const vessel = new THREE.Group();
+  g.add(vessel);
   const pts = [
+    [0, 0],
     [0.19, 0],
     [0.2, 0.05],
     [0.3, 0.1],
@@ -163,20 +167,25 @@ function cup(x, z, color, scale = 1) {
     [0.345, 0.4],
     [0.27, 0.12],
     [0.2, 0.1],
+    [0, 0.1],
   ].map((p) => new THREE.Vector2(...p));
-  mesh(new THREE.LatheGeometry(pts, 32), color, g).position.y = 0.09;
-  const handle = mesh(new THREE.TorusGeometry(0.22, 0.045, 8, 24), color, g);
+  mesh(new THREE.LatheGeometry(pts, 32), color, vessel).position.y = 0.09;
+  const handle = mesh(
+    new THREE.TorusGeometry(0.22, 0.045, 8, 24),
+    color,
+    vessel,
+  );
   handle.position.set(0.42, 0.36, 0);
-  const tea = mesh(new THREE.CircleGeometry(0.345, 32), P.tea, g);
+  const tea = mesh(new THREE.CircleGeometry(0.345, 32), P.tea, vessel);
   tea.rotation.x = -Math.PI / 2;
   tea.position.y = 0.49;
-  const rim = mesh(new THREE.TorusGeometry(0.38, 0.018, 8, 32), P.gold, g);
+  const rim = mesh(new THREE.TorusGeometry(0.38, 0.018, 8, 32), P.gold, vessel);
   rim.rotation.x = Math.PI / 2;
   rim.position.y = 0.54;
   register(g, "cup");
-  return g;
+  return { base: g, vessel };
 }
-cup(-2.5, 1.1, P.porcelain, 1.35);
+const hero = cup(-2.5, 1.1, P.porcelain, 1.35);
 cup(2, -1, P.mint);
 cup(-2, -1, P.pink);
 cup(2.9, 0.9, P.lilac, 0.9);
@@ -473,7 +482,24 @@ const strings = {
     resume: "Resume time",
   },
 };
+const studio = setupCupStudio({
+  ...hero,
+  interactive,
+  register,
+  focus() {
+    document.body.classList.add("started");
+    document.querySelector(".intro").inert = true;
+    resize();
+    tiny = false;
+    activeMessage = null;
+    text();
+    targetPos.set(-1.4, 3.92, 4.35);
+    targetLook.set(-2.4, 2.62, 1.1);
+    tween = 1;
+  },
+});
 function text() {
+  studio.translate(lang);
   const s = strings[lang];
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
   document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -516,9 +542,18 @@ function action(id, hit) {
   document.querySelector(".intro").inert = true;
   mark(id);
   if (id === "cup") {
+    const featured = hit?.featured || (!hit && studio.usingImport());
     tiny = !tiny;
-    targetPos.set(...(tiny ? [2.9, 3.2, 5.2] : [13, 11, 17]));
-    targetLook.set(...(tiny ? [-1, 2.7, 0] : [0, 2, 0]));
+    targetPos.set(
+      ...(tiny
+        ? featured
+          ? [-2.2, 2.93, 2.55]
+          : [2.9, 3.2, 5.2]
+        : [13, 11, 17]),
+    );
+    targetLook.set(
+      ...(tiny ? (featured ? [-2.5, 2.67, 1.1] : [-1, 2.7, 0]) : [0, 2, 0]),
+    );
     tween = 1;
     notify(tiny ? "cupMsg" : "normal");
   }
@@ -538,6 +573,7 @@ function action(id, hit) {
   textButtons();
 }
 function textButtons() {
+  controls.minDistance = tiny ? 1.35 : 3;
   document.querySelector("#cup").setAttribute("aria-pressed", String(tiny));
   document.querySelector("#watch").setAttribute("aria-pressed", String(frozen));
   document.querySelector("#cup").textContent =
@@ -640,6 +676,8 @@ function resize() {
 addEventListener("resize", resize);
 resize();
 text();
+if (new URLSearchParams(location.search).get("cup") === "tripo")
+  document.querySelector("#cup-studio").showModal();
 let lastFrame = performance.now();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function animate() {
