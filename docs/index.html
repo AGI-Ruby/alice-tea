@@ -549,6 +549,140 @@
           margin-left: auto;
         }
       }
+
+      #next-invite {
+        display: block;
+        width: 100%;
+        background: #803e55;
+        margin: 10px 0;
+      }
+      #next-act {
+        background: #fff6e9;
+        color: #713e54;
+      }
+      #next-chapter {
+        padding: 24px 28px;
+        width: min(550px, 95vw);
+        max-height: 92dvh;
+        text-align: left;
+        border-radius: 18px;
+        overflow: auto;
+      }
+      .chapter-top,
+      #story-controls,
+      #story-choices {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .chapter-top span {
+        color: #803e55;
+        letter-spacing: 0.15em;
+        font:
+          12px Georgia,
+          serif;
+      }
+      #next-chapter h2 {
+        margin: 6px 0;
+        line-height: 1.18;
+      }
+      #next-chapter p {
+        margin: 8px 0 13px;
+        line-height: 1.55;
+      }
+      #next-chapter label {
+        display: block;
+        margin: 12px 0 5px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #next-chapter textarea,
+      #story-cup {
+        display: block;
+        width: 100%;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.55;
+        padding: 9px 12px;
+        background: #fffefa;
+        border: 1px solid #c3d0c6;
+        color: #233e36;
+        border-radius: 8px;
+        resize: vertical;
+      }
+      #next-chapter button,
+      #story-controls a {
+        padding: 10px 12px;
+        margin: 0;
+        font-size: 13px;
+        border-radius: 8px;
+      }
+      #story-choices button {
+        flex: 1;
+        color: #284f45;
+        background: #edeae1;
+        padding: 11px 5px;
+      }
+      #story-choices button[aria-pressed="true"] {
+        background: #284f45;
+        color: white;
+      }
+      #story-preview {
+        color: #783b52;
+        min-height: 2.7em;
+      }
+      #story-controls {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      #story-controls a {
+        color: #fff;
+        background: #803e55;
+        text-decoration: none;
+      }
+      #next-chapter .footnote,
+      #next-chapter #story-status {
+        font-size: 12px;
+        margin-bottom: 0;
+      }
+      #story-status {
+        color: #803e55;
+      }
+      #story-status:empty {
+        display: none;
+      }
+      @media (max-width: 500px) {
+        .brand {
+          display: none;
+        }
+        .tools {
+          width: 100%;
+          justify-content: flex-end;
+        }
+        #next-chapter {
+          padding: 15px 17px;
+        }
+        #next-chapter textarea,
+        #story-cup {
+          font-size: 16px;
+        }
+        #next-chapter textarea {
+          height: 133px;
+        }
+        #next-chapter h2 {
+          font-size: 24px;
+        }
+        #next-chapter button,
+        #story-controls a {
+          font-size: 12px;
+          padding: 10px 8px;
+        }
+        #invitation {
+          padding: 24px 18px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -565,6 +699,12 @@
           id="open-studio"
           aria-haspopup="dialog"
           data-cup="launch"
+        ></button>
+        <button
+          class="small"
+          id="next-act"
+          data-story="open"
+          aria-haspopup="dialog"
         ></button>
         <button class="small" data-reset data-i18n="reset"></button>
         <button class="small" id="lang">EN</button>
@@ -591,8 +731,43 @@
       <div class="seal">♧</div>
       <h2 id="invite-heading" data-i18n="invite"></h2>
       <p data-i18n="end"></p>
+      <button
+        id="next-invite"
+        data-story="invite"
+        aria-haspopup="dialog"
+      ></button>
       <button id="close" data-i18n="close"></button>
       <button class="secondary" data-reset data-i18n="again"></button>
+    </dialog>
+    <dialog id="next-chapter" aria-labelledby="story-title">
+      <div class="chapter-top">
+        <span>06:01　/　HOLYMOLLY</span
+        ><button id="story-close" class="secondary" data-story="close"></button>
+      </div>
+      <h2 id="story-title" data-story="title"></h2>
+      <p id="story-path"></p>
+      <div id="story-choices" role="group">
+        <button data-act="cup" data-story="cup"></button>
+        <button data-act="watch" data-story="watch"></button>
+        <button data-act="seat" data-story="seat"></button>
+      </div>
+      <p id="story-preview"></p>
+      <label for="story-cup" data-story="look"></label>
+      <input type="text" id="story-cup" autocomplete="off" maxlength="140" />
+      <p class="footnote" id="custom-note" data-story="imported" hidden></p>
+      <label for="story-draft" data-story="prompt"></label>
+      <textarea id="story-draft" rows="6" spellcheck="false"></textarea>
+      <div id="story-controls">
+        <button id="story-copy" data-story="copy"></button>
+        <a
+          href="https://studio.holymolly.ai/"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-story="go"
+        ></a>
+      </div>
+      <p role="status" id="story-status"></p>
+      <p class="footnote" data-story="note"></p>
     </dialog>
     <button id="cup-compare" hidden></button>
     <dialog id="cup-studio" aria-labelledby="studio-heading">
@@ -641,6 +816,6 @@ Ivory glazed porcelain with a fine gold rim, tiny hand-painted cobalt blue stars
       </div>
       <p id="cup-feedback" role="status"></p>
     </dialog>
-    <script src="./tea.js?v=cup1"></script>
+    <script src="./tea.js?v=next1"></script>
   </body>
 </html>

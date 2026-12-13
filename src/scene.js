@@ -1,3 +1,4 @@
+import { setupNextChapter } from "./next-chapter.js";
 import { setupCupStudio } from "./cup-studio.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -498,7 +499,9 @@ const studio = setupCupStudio({
     tween = 1;
   },
 });
+const chapter = setupNextChapter({ done, usingImport: studio.usingImport });
 function text() {
+  chapter.translate(lang);
   studio.translate(lang);
   const s = strings[lang];
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
@@ -531,7 +534,7 @@ function mark(id) {
   if (done.size === 3 && !completionShown) {
     completionShown = true;
     invitationTimer = setTimeout(() => {
-      if (done.size === 3 && !document.querySelector("#invitation").open)
+      if (done.size === 3 && !document.querySelector("dialog[open]"))
         document.querySelector("#invitation").showModal();
     }, 900);
   }
@@ -598,6 +601,7 @@ document.querySelector("#lang").addEventListener("click", () => {
 });
 function reset() {
   clearTimeout(invitationTimer);
+  chapter.reset();
   activeMessage = null;
   start = null;
   done.clear();
@@ -678,6 +682,8 @@ resize();
 text();
 if (new URLSearchParams(location.search).get("cup") === "tripo")
   document.querySelector("#cup-studio").showModal();
+else if (new URLSearchParams(location.search).get("next") === "holymolly")
+  chapter.open();
 let lastFrame = performance.now();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function animate() {

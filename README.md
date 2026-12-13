@@ -24,6 +24,16 @@
 
 默认茶杯由代码生成。网页仅在当前标签页读取所选文件，刷新或移除后恢复原杯。上传到 Studio、生成和导出由你在 Tripo 完成，请先确认所需积分和使用权限。
 
+## 六点零一分
+
+[续写下一幕](https://agi-ruby.github.io/alice-tea/?next=holymolly) · [HolyMolly Studio](https://studio.holymolly.ai/)
+
+第一次碰到的物件会决定请柬先推荐哪一幕。茶杯带你去杯底找星星，怀表给你一分钟搭一座纸牌桥，空椅子留给一位迟到的客人。也可以直接点「续写」，自由选择故事。
+
+想沿用换过的茶杯，可以在面板里描述它的颜色和花纹。调整提示词后，复制到 HolyMolly Studio 的 New game，生成后再试玩。试着每次只改一个地方，比如让纸牌桥在时间恢复后多保持三秒。
+
+茶会在浏览器中按你的选择组合文字，不会把文件、输入内容或账号信息传给 Studio。生成、消耗额度与发布都由你在 Studio 中决定。
+
 ## 制作与运行
 
 Ruby Chan 的个人交互原型。用 Three.js 和程序几何搭建，场景、相机和交互逻辑位于 [src/scene.js](src/scene.js)。需要支持 WebGL 2 的浏览器。
@@ -59,6 +69,16 @@ Drag to orbit, scroll or pinch to zoom, or use the buttons below the scene. Keyb
 3. Compare the two cups, check the fit on the saucer and rotate the handle in the panel. Click the cup to shrink, then try the watch and chairs.
 
 The default cup is procedural. The page reads the selected file locally in this tab. Reload or remove it to restore the original. You handle uploads, generation and export in Studio. Check credits and usage rights before generating.
+
+## One minute past six
+
+[Write the next act](https://agi-ruby.github.io/alice-tea/?next=holymolly&lang=en) · [HolyMolly Studio](https://studio.holymolly.ai/)
+
+The first object you discover sets the suggested story on your invitation. Find stars in a cup, borrow a minute to build a card bridge, or leave a chair for a late guest. You can also select **Next act** to choose any story.
+
+Describe the glaze of your custom cup, edit the prompt, then copy it into New game in HolyMolly Studio. Playtest the result. Change one detail at a time, such as keeping the bridge in place for three extra seconds.
+
+The garden assembles the prompt locally. No files, draft text or account details are transferred to Studio. You decide whether to generate, use credits or post there.
 
 ## How it works
 
