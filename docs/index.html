@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Ruby Chan 的三维互动茶会。Sip tea, stop the clock and discover your seat in Ruby’s 3D garden."
+    />
+    <link rel="icon" href="data:," />
+    <title>六点茶会 · A seat at Wonderland</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+        color: #233e36;
+        background: #dbe6df;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #ad516e;
+        outline-offset: 5px;
+      }
+      #world {
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+      }
+      header {
+        position: fixed;
+        z-index: 2;
+        top: 0;
+        left: 0;
+        width: 100%;
+        padding: 28px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+      }
+      header > * {
+        pointer-events: auto;
+      }
+      .brand {
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        font-weight: 600;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+      }
+      .small {
+        background: #ffffff80;
+        border: 1px solid #294f4525;
+        border-radius: 50px;
+        padding: 10px 17px;
+        font-size: 12px;
+        backdrop-filter: blur(12px);
+      }
+      .intro {
+        position: fixed;
+        top: 21%;
+        left: 5%;
+        max-width: 460px;
+        z-index: 2;
+        pointer-events: none;
+        transition:
+          opacity 0.5s,
+          transform 0.5s;
+      }
+      .intro h1 {
+        font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+        font-weight: 500;
+        font-size: clamp(33px, 3.2vw, 48px);
+        line-height: 1.3;
+        letter-spacing: -0.04em;
+        margin: 0 0 22px;
+        text-shadow: 0 1px 24px #e0e9de;
+      }
+      .intro p {
+        font-size: 14px;
+        line-height: 1.9;
+        max-width: 270px;
+        text-shadow: 0 1px 14px #e0e9de;
+      }
+      .intro button {
+        pointer-events: auto;
+        margin-top: 18px;
+        background: #284f45;
+        color: #fbf4e8;
+        border: 0;
+        padding: 15px 27px;
+        border-radius: 3px;
+        font-size: 13px;
+      }
+      .started .intro {
+        opacity: 0;
+        transform: translateX(-20px);
+        pointer-events: none;
+      }
+      .started .intro button {
+        pointer-events: none;
+      }
+      .notice {
+        position: fixed;
+        top: 90px;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: 80%;
+        font-family: "Songti SC", Georgia, serif;
+        font-size: 17px;
+        text-align: center;
+        background: #fbf7eeed;
+        box-shadow: 0 8px 35px #294f4510;
+        padding: 12px 24px;
+        border-radius: 3px;
+        z-index: 3;
+      }
+      .notice:empty {
+        display: none;
+      }
+      .bottom {
+        position: fixed;
+        left: 50%;
+        bottom: 29px;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: 94%;
+        z-index: 3;
+        text-align: center;
+      }
+      .actions {
+        display: flex;
+        gap: 7px;
+        padding: 8px;
+        background: #fffaf1e8;
+        border: 1px solid #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 10px 45px #1f423321;
+        backdrop-filter: blur(15px);
+      }
+      .actions button {
+        min-width: 130px;
+        padding: 15px 22px;
+        border: 1px solid #284f4519;
+        background: transparent;
+        color: #284f45;
+        border-radius: 4px;
+        font-size: 13px;
+        transition: background 0.2s;
+      }
+      .actions button:hover {
+        background: #e9ece0;
+      }
+      .actions .visited {
+        background: #e0e9dc;
+      }
+      .actions .visited:before {
+        content: "✓ ";
+        color: #477965;
+      }
+      #count {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.09em;
+        margin-bottom: 12px;
+      }
+      .hint {
+        font-size: 10px;
+        margin: 12px 0 0;
+        opacity: 0.75;
+      }
+      .prototype {
+        position: fixed;
+        left: 28px;
+        bottom: 25px;
+        font-size: 10px;
+        writing-mode: vertical-rl;
+        letter-spacing: 0.16em;
+        opacity: 0.65;
+      }
+      .clock {
+        position: fixed;
+        right: 32px;
+        bottom: 30px;
+        font-family: Georgia, serif;
+        font-size: 40px;
+        font-style: italic;
+        opacity: 0.7;
+      }
+      .clock small {
+        display: block;
+        font: 9px sans-serif;
+        letter-spacing: 0.18em;
+        text-align: right;
+      }
+      .time-paused .clock {
+        color: #9d4566;
+      }
+      dialog {
+        border: 1px solid #e2c8c6;
+        border-radius: 4px;
+        padding: 50px 45px;
+        background: #fbf6ec;
+        color: #284f45;
+        width: min(450px, 88vw);
+        text-align: center;
+        box-shadow: 0 30px 100px #152e4155;
+      }
+      dialog::backdrop {
+        background: #263f3b60;
+        backdrop-filter: blur(8px);
+      }
+      dialog .seal {
+        font: 48px Georgia;
+        color: #af6f88;
+      }
+      dialog h2 {
+        font:
+          29px/1.5 "Songti SC",
+          Georgia,
+          serif;
+      }
+      dialog p {
+        font-size: 14px;
+        line-height: 1.9;
+      }
+      dialog button {
+        background: #284f45;
+        border: 0;
+        color: #fbf6ec;
+        border-radius: 3px;
+        padding: 12px 20px;
+        margin: 8px 3px;
+        font-size: 12px;
+      }
+      dialog button.secondary {
+        background: transparent;
+        border: 1px solid #284f4540;
+        color: #284f45;
+      }
+      @media (max-width: 700px) {
+        header {
+          padding: 21px;
+        }
+        .brand {
+          font-size: 10px;
+        }
+        .small {
+          padding: 9px 12px;
+        }
+        .intro {
+          top: 15%;
+          left: 7%;
+          max-width: 88%;
+        }
+        .intro h1 {
+          font-size: 37px;
+        }
+        .intro p {
+          font-size: 12px;
+          max-width: 230px;
+        }
+        .intro button {
+          margin-top: 4px;
+          padding: 12px 22px;
+        }
+        .actions button {
+          min-width: 0;
+          padding: 14px 11px;
+          font-size: 11px;
+        }
+        .bottom {
+          bottom: 23px;
+        }
+        .prototype,
+        .clock {
+          display: none;
+        }
+        .notice {
+          font-size: 13px;
+          top: 74px;
+          width: 88%;
+          max-width: 88%;
+          padding: 10px 15px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+
+      #state,
+      .clock,
+      .prototype {
+        pointer-events: none;
+      }
+      .bottom {
+        width: min(530px, 95vw);
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .actions button {
+        min-width: 0;
+        padding: 12px 4px;
+        min-height: 46px;
+        line-height: 1.25;
+      }
+      #count,
+      .hint {
+        color: #193f33;
+        text-shadow:
+          0 1px 3px #fff,
+          0 1px 7px #fff;
+        opacity: 1;
+      }
+      @media (max-width: 700px) {
+        .bottom {
+          bottom: max(12px, env(safe-area-inset-bottom));
+        }
+        .intro {
+          top: 12%;
+          left: 6%;
+          width: 88%;
+        }
+        .intro h1 {
+          font-size: clamp(26px, 7vw, 34px);
+          margin-bottom: 8px;
+        }
+        .intro p {
+          line-height: 1.6;
+          max-width: 290px;
+          margin: 6px 0;
+        }
+        .intro button {
+          padding: 11px 18px;
+        }
+        .actions {
+          padding: 5px;
+          gap: 4px;
+        }
+        .actions button {
+          font-size: 12px;
+        }
+        #count {
+          margin-bottom: 7px;
+        }
+        .hint {
+          margin: 7px 0 0;
+        }
+      }
+      @media (max-height: 560px) {
+        header {
+          padding: 9px 15px;
+        }
+        .intro {
+          top: 19%;
+          left: 4%;
+        }
+        .intro h1 {
+          font-size: 24px;
+          margin-bottom: 7px;
+        }
+        .intro p,
+        .hint,
+        .clock,
+        .prototype {
+          display: none;
+        }
+        .intro button {
+          margin: 5px 0;
+          padding: 10px 17px;
+        }
+        .bottom {
+          bottom: 6px;
+        }
+        .actions {
+          padding: 4px;
+        }
+        .actions button {
+          min-height: 36px;
+          padding: 6px 3px;
+        }
+        #count {
+          margin: 0 0 4px;
+        }
+        .notice {
+          top: 55px;
+          padding: 7px 11px;
+          font-size: 13px;
+        }
+        dialog {
+          padding: 12px 20px;
+        }
+        dialog h2,
+        dialog p {
+          margin: 4px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="world"
+      aria-label="可旋转的三维仙境茶会；也可使用下方按钮完成所有互动"
+    >
+    </canvas>
+    <header>
+      <span class="brand" data-i18n="brand"> </span>
+      <div class="tools">
+        <button class="small" data-reset data-i18n="reset"></button>
+        <button class="small" id="lang">EN</button>
+      </div>
+    </header>
+    <section class="intro">
+      <h1 data-i18n="title"></h1>
+      <p data-i18n="intro"></p>
+      <button id="enter" data-i18n="enter"></button>
+    </section>
+    <div class="notice" id="state" role="status" aria-live="polite"></div>
+    <div class="bottom">
+      <span id="count"> </span>
+      <div class="actions">
+        <button id="cup" data-action="cup" data-i18n="cup"></button>
+        <button id="watch" data-action="watch" data-i18n="watch"></button>
+        <button id="seat" data-action="seat" data-i18n="seat"></button>
+      </div>
+      <p class="hint" data-i18n="hint"></p>
+    </div>
+    <span class="prototype" data-i18n="prototype"> </span>
+    <span class="clock">6:00<small>ALWAYS TEA TIME</small> </span>
+    <dialog id="invitation" aria-labelledby="invite-heading">
+      <div class="seal">♧</div>
+      <h2 id="invite-heading" data-i18n="invite"></h2>
+      <p data-i18n="end"></p>
+      <button id="close" data-i18n="close"></button>
+      <button class="secondary" data-reset data-i18n="again"></button>
+    </dialog>
+    <script src="./tea.js"></script>
+  </body>
+</html>
